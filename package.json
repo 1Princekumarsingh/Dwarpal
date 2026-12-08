@@ -1,0 +1,43 @@
+{
+  "name": "dwarpal",
+  "version": "1.0.0",
+  "description": "OAuth 2.0 + OIDC Authorization Server",
+  "type": "module",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@dwarpal/auth-server",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f postgres"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1Princekumarsingh/Dwarpal.git"
+  },
+  "keywords": [
+    "oauth2",
+    "oidc",
+    "authorization",
+    "authentication"
+  ],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/1Princekumarsingh/Dwarpal/issues"
+  },
+  "homepage": "https://github.com/1Princekumarsingh/Dwarpal#readme",
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "typescript-eslint": "^8.0.0",
+    "prettier": "^3.0.0"
+  }
+}

@@ -1,0 +1,8 @@
+knowledge.md
+node_modules/
+dist/
+.env
+.env.local
+*.log
+keys/*.pem
+.DS_Store

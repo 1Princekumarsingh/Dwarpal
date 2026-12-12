@@ -1,0 +1,92 @@
+// Prisma Schema for Dwarpal Authorization Server
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User Model - Stores user identity
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions           Session[]
+  authorizationCodes AuthorizationCode[]
+  consents           Consent[]
+}
+
+// Session Model - Tracks authenticated browser sessions
+model Session {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// OAuthClient Model - Registered OAuth applications
+model OAuthClient {
+  id               String   @id @default(uuid())
+  clientId         String   @unique
+  clientSecretHash String?
+  name             String
+  redirectUris     String[]
+  allowedScopes    String[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  authorizationCodes AuthorizationCode[]
+  consents           Consent[]
+
+  @@index([clientId])
+}
+
+// AuthorizationCode Model - Temporary authorization grants
+model AuthorizationCode {
+  id                  String    @id @default(uuid())
+  codeHash            String    @unique
+  clientId            String
+  userId              String
+  redirectUri         String
+  scope               String
+  codeChallenge       String?
+  codeChallengeMethod String?
+  expiresAt           DateTime
+  consumedAt          DateTime?
+  createdAt           DateTime  @default(now())
+
+  client OAuthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// Consent Model - User-approved permissions
+model Consent {
+  id        String   @id @default(uuid())
+  userId    String
+  clientId  String
+  scope     String
+  createdAt DateTime @default(now())
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client OAuthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+
+  @@unique([userId, clientId])
+  @@index([userId])
+  @@index([clientId])
+}
